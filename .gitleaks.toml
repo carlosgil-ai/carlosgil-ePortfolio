@@ -1,0 +1,9 @@
+title = "Repository secret scanning"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "repository-security-canary"
+description = "Harmless marker used to verify secret-scanning enforcement"
+regex = '''REPO_SECURITY_TEST_[A-Z]+'''

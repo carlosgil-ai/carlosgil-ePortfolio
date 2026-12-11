@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(!.env.template)",
+      "Read(!.env.sample)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+      "Read(*.jks)",
+      "Read(*.keystore)",
+      "Read(*.tfvars)",
+      "Read(*.tfstate)",
+      "Read(*.tfstate.*)",
+      "Read(credentials.*)",
+      "Read(secrets/**)",
+      "Read(vault/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.git-credentials)",
+      "Read(~/.netrc)",
+      "Read(~/.npmrc)",
+      "Edit(.env)",
+      "Edit(.env.*)",
+      "Edit(!.env.example)",
+      "Edit(!.env.template)",
+      "Edit(!.env.sample)",
+      "Edit(*.pem)",
+      "Edit(*.key)",
+      "Edit(*.p12)",
+      "Edit(*.pfx)",
+      "Edit(*.jks)",
+      "Edit(*.keystore)",
+      "Edit(*.tfvars)",
+      "Edit(credentials.*)",
+      "Edit(secrets/**)",
+      "Edit(vault/**)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git remote *)",
+      "Bash(git tag *)",
+      "Bash(git switch *)",
+      "Bash(git checkout *)",
+      "Bash(git branch *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr close *)",
+      "Bash(gh repo create *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh api *)",
+      "Bash(gh release *)",
+      "Bash(gh secret *)",
+      "Bash(gh variable *)",
+      "Bash(gh workflow run *)",
+      "Bash(gh ruleset *)",
+      "Bash(gh auth *)",
+      "Bash(bash scripts/configure-github.sh *)",
+      "Edit(.gitleaks.toml)",
+      "Edit(.githooks/**)",
+      "Edit(.github/workflows/**)",
+      "Edit(.github/rulesets/**)",
+      "Edit(.github/CODEOWNERS)",
+      "Edit(scripts/**)",
+      "Edit(tests/**)",
+      "Edit(.claude/**)",
+      "Edit(.gitignore)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-bash.sh"
+            ],
+            "onFailure": "block",
+            "timeout": 30,
+            "statusMessage": "Checking the command against repository security rules"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/report-guard-state.sh"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

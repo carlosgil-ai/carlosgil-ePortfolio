@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+branch="$(git symbolic-ref --quiet --short HEAD || true)"
+case "$branch" in
+    main|develop)
+        printf '%s\n' 'Commit blocked: use a feature branch and a pull request into main.' >&2
+        exit 1
+        ;;
+esac
+bash "$repo_root/scripts/scan-secrets.sh" staged

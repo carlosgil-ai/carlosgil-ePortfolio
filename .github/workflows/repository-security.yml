@@ -1,0 +1,46 @@
+name: Repository security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-security:
+    name: repository-security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out complete history with checkout v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install verified scanner
+        run: |
+          bash scripts/install-gitleaks.sh "$RUNNER_TEMP/gitleaks-bin"
+          printf '%s\n' "$RUNNER_TEMP/gitleaks-bin" >> "$GITHUB_PATH"
+
+      - name: Check shell syntax
+        run: |
+          for script in scripts/*.sh .githooks/* tests/*.sh .claude/hooks/*.sh; do
+            bash -n "$script"
+          done
+
+      - name: Scan complete history and current files
+        run: bash scripts/scan-secrets.sh all
+
+      - name: Test security enforcement
+        run: bash tests/security.sh
+
+      - name: Test assistant guard enforcement
+        run: bash tests/claude-guard.sh
